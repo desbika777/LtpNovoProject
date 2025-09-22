@@ -4,7 +4,6 @@
     box-sizing: border-box;
 }
 
-/* Theme tokens */
 :root {
     --bg: #f5f7fa;
     --text: #333333;
@@ -42,7 +41,6 @@
 
 body {
     font-family: 'Poppins', sans-serif;
-    /* Background atualizado para um visual mais estilizado e dinâmico */
     background: var(--bg);
     min-height: 100vh;
     color: var(--text);
@@ -51,7 +49,6 @@ body {
     transition: var(--transition-theme);
 }
 
-/* Camada decorativa de fundo (cores suaves e radiais) */
 body::before {
     content: '';
     position: fixed;
@@ -67,7 +64,6 @@ body::before {
     will-change: transform, opacity;
 }
 
-/* Brilhos sutis em movimento lento */
 body::after {
     content: '';
     position: fixed;
@@ -91,7 +87,6 @@ body::after {
     100% { transform: translateX(120px) translateY(80px); }
 }
 
-/* Dark theme background adjustments: elegant gray backdrop */
 :root[data-theme="dark"] body::before {
     background:
         radial-gradient(circle at 85% 25%, rgba(96,96,96,0.30), transparent 60%),
@@ -107,7 +102,7 @@ body::after {
     mix-blend-mode: normal;
 }
 
-/* Header */
+
 .header {
     background: var(--card);
     box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
@@ -118,7 +113,6 @@ body::after {
 }
 
 .header-content {
-    /* Reajuste: levemente centralizado, sem perder amplitude */
     max-width: 1350px;
     width: 92%;
     margin: 0 auto;
@@ -237,14 +231,12 @@ body::after {
     background: var(--card-2);
 }
 
-/* Main Content */
 .main-content {
     max-width: 1200px;
     margin: 0 auto;
     padding: 2rem;
 }
 
-/* Task Input Section */
 .task-input-section {
     margin-bottom: 2rem;
 }
@@ -275,7 +267,7 @@ body::after {
     border-radius: 12px;
     font-size: clamp(0.95rem, 2.5vw, 1rem);
     transition: all 0.3s ease;
-    min-width: 0; /* prevent overflow in flex container */
+    min-width: 0; 
     background: var(--card);
     color: var(--text);
 }
@@ -324,7 +316,6 @@ body::after {
     border-color: var(--accent);
 }
 
-/* Statistics Section */
 .stats-section {
     margin-bottom: 2rem;
 }
@@ -386,7 +377,6 @@ body::after {
     font-size: 0.9rem;
 }
 
-/* Filter Section */
 .filter-section {
     margin-bottom: 2rem;
 }
@@ -441,7 +431,6 @@ body::after {
     color: var(--text);
 }
 
-/* Tasks Section */
 .tasks-section {
     background: var(--card);
     border-radius: 20px;
@@ -590,7 +579,6 @@ body::after {
     color: #ef9a9a;
 }
 
-/* Empty State */
 .empty-state {
     text-align: center;
     padding: 3rem 1rem;
@@ -608,7 +596,6 @@ body::after {
     color: var(--text);
 }
 
-/* Modal */
 .modal {
     position: fixed;
     top: 0;
@@ -706,7 +693,6 @@ body::after {
     padding: 2rem;
 }
 
-/* Help Modal */
 .help-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -773,7 +759,6 @@ body::after {
     line-height: 1.5;
 }
 
-/* Theme-aware header toggle button */
 .btn-theme {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: #fff;
@@ -789,7 +774,6 @@ body::after {
     box-shadow: 0 5px 15px rgba(102, 126, 234, 0.35);
 }
 
-/* Profile Modal Styles */
 .profile-modal-content {
     max-width: 900px;
     width: 90%;
@@ -810,7 +794,6 @@ body::after {
     overflow: hidden;
 }
 
-/* Força o título "Meu Perfil" a ficar branco, sobrepondo regra genérica de .modal-header h3 */
 .profile-header h3 { color: #fff; }
 
 .profile-header::before {
@@ -851,7 +834,6 @@ body::after {
     padding: 2rem;
 }
 
-/* Avatar Section */
 .profile-avatar-section {
     display: flex;
     align-items: center;
@@ -955,7 +937,6 @@ body::after {
     100% { transform: scale(1); }
 }
 
-/* Profile Stats */
 .profile-stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -971,7 +952,6 @@ body::after {
     text-align: center;
 }
 
-/* Simplified stat container (circle removed) */
 .stat-circle {
     position: static;
     margin: 0 auto 0.75rem auto;
@@ -992,10 +972,8 @@ body::after {
     to { transform: rotate(0deg) scale(1); opacity: 1; }
 }
 
-/* Removed inner white disc */
 .stat-circle::before { content: none; }
 
-/* Profile stats typography (after circle removal) */
 .profile-stats .stat-number {
     font-size: 1.6rem;
     font-weight: 700;
@@ -1020,9 +998,6 @@ body::after {
     z-index: 1;
 }
 
-/* Component de meta diária removido */
-
-/* Profile Tabs */
 .profile-tabs {
     display: flex;
     gap: 0;
@@ -1060,7 +1035,6 @@ body::after {
     transform: translateY(-2px);
 }
 
-/* Tab Content */
 .profile-tab-content {
     background: white;
     border-radius: 15px;
@@ -1088,7 +1062,6 @@ body::after {
     }
 }
 
-/* Form Styles */
 .form-group {
     margin-bottom: 1.5rem;
 }
@@ -1164,7 +1137,6 @@ body::after {
     box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
 }
 
-/* Toggle Switches */
 .toggle-group {
     display: flex;
     flex-direction: column;
@@ -1220,7 +1192,6 @@ body::after {
     transform: translateX(25px);
 }
 
-/* Achievements */
 .achievements-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -1228,12 +1199,12 @@ body::after {
 }
 
 .achievement-card {
-    background: white;
+    background: var(--card);
     border-radius: 15px;
     padding: 2rem;
     text-align: center;
     transition: all 0.3s ease;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--border);
     position: relative;
     overflow: hidden;
 }
@@ -1262,8 +1233,8 @@ body::after {
 }
 
 .achievement-card.unlocked {
-    border-color: #4CAF50;
-    background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(139, 195, 74, 0.1) 100%);
+    border-color: rgba(76, 175, 80, 0.8);
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.12) 0%, rgba(139, 195, 74, 0.12) 100%);
 }
 
 .achievement-card.locked {
@@ -1284,13 +1255,13 @@ body::after {
 
 .achievement-card h4 {
     margin: 0 0 0.5rem 0;
-    color: #333;
+    color: var(--text);
     font-weight: 600;
 }
 
 .achievement-card p {
     margin: 0;
-    color: #666;
+    color: var(--text-muted);
     font-size: 0.9rem;
 }
 
@@ -1306,7 +1277,6 @@ body::after {
     gap: 0.5rem;
 }
 
-/* Responsive Design for Profile */
 @media (max-width: 768px) {
     .profile-modal-content {
         width: 95%;
@@ -1341,17 +1311,14 @@ body::after {
     }
 }
 
-/* Epic Footer Styles */
 .epic-footer {
     position: relative;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     overflow: hidden;
-    /* Espaço ainda mais compacto conforme solicitação */
     margin-top: 1.25rem;
 }
 
-/* Dark mode footer gradient: black/gray tones with subtle indigo tint */
 :root[data-theme="dark"] .epic-footer {
     background: linear-gradient(135deg, #0f0f10 0%, #151617 35%, #1b1c1e 65%, #202124 100%);
 }
@@ -1457,8 +1424,6 @@ body::after {
     font-size: 1rem;
 }
 
-/* Bloco de redes sociais removido */
-/* Mini tags (substituto compacto para redes sociais) */
 .footer-mini-tags {
     margin-top: 2rem;
     display: flex;
@@ -1568,7 +1533,6 @@ body::after {
     transform: translateX(10px);
 }
 
-/* Static feature list (non-clickable) */
 .footer-static-list {
     display: flex;
     flex-direction: column;
@@ -1616,13 +1580,9 @@ body::after {
     pointer-events: none;
 }
 
-/* Hover removido conforme solicitação (sem mudança visual ao passar o mouse) */
-
 @media (max-width: 480px) {
     .feature-item { font-size: 0.85rem; }
 }
-
-/* Footer statistics (realinhado para combinar com colunas vizinhas) */
 .footer-stats {
     display: flex;
     flex-direction: column;
@@ -1630,7 +1590,6 @@ body::after {
     margin-bottom: 0.5rem;
 }
 
-/* Escopo específico para não quebrar outros usos de .stat-item (perfil, etc.) */
 .footer-section .footer-stats .stat-item {
     display: flex;
     align-items: center;
@@ -1679,8 +1638,6 @@ body::after {
     opacity: 0.8;
 }
 
-/* (progress ring removido) */
-
 .footer-bottom {
     background: rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(20px);
@@ -1688,7 +1645,6 @@ body::after {
     padding: 1.25rem 1rem 1.4rem;
 }
 
-/* Dark mode: make footer bottom match header/card gray for better visibility */
 :root[data-theme="dark"] .footer-bottom {
     background: var(--card);
     border-top: 1px solid var(--border);
@@ -1791,7 +1747,6 @@ body::after {
     50% { box-shadow: 0 4px 22px rgba(102,126,234,0.55); }
 }
 
-/* Dark mode: scroll-to-top with subtle gray/black gradient and glow */
 :root[data-theme="dark"] .scroll-to-top {
     background: linear-gradient(135deg, #0f0f10, #202124);
     box-shadow: 0 4px 15px rgba(255, 255, 255, 0.06);
@@ -1879,7 +1834,6 @@ body::after {
     }
 }
 
-/* Responsive Footer */
 @media (max-width: 768px) {
     .footer-grid {
         grid-template-columns: 1fr;
@@ -1891,15 +1845,12 @@ body::after {
         flex-direction: column;
         text-align: center;
     }
-    
-    /* Redes sociais removidas */
-    
+        
     .footer-tech {
         justify-content: center;
     }
 }
 
-/* Calendar Modal */
 .calendar-container {
     margin-bottom: 2rem;
 }
@@ -2026,7 +1977,6 @@ body::after {
     opacity: 1;
 }
 
-/* Responsive Design */
 @media (max-width: 1024px) {
     .main-content { padding: 1.5rem; }
 }
@@ -2076,13 +2026,11 @@ body::after {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
-/* Support very short landscape devices */
 @media (max-height: 500px) and (orientation: landscape) {
     .header { position: static; }
     .main-content { padding-top: 1rem; }
 }
 
-/* Animation Classes */
 @keyframes slideIn {
     from {
         opacity: 0;

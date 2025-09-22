@@ -1,4 +1,4 @@
-// Garante helper de API global antes de qualquer uso (classe em modo estrito usa binding global)
+
 if (typeof window !== 'undefined') {
     if (typeof window.apiRequest !== 'function') {
         window.apiRequest = async function apiRequest(action, method = 'GET', body, queryObj) {
@@ -18,10 +18,8 @@ if (typeof window !== 'undefined') {
             return data;
         };
     }
-    // Cria binding global legível por código em strict mode
-    // Usa var para também expor como propriedade de window
     if (typeof apiRequest === 'undefined') {
-        var apiRequest = window.apiRequest; // eslint-disable-line no-var
+        var apiRequest = window.apiRequest; 
     }
 }
 
@@ -34,6 +32,7 @@ class TaskManager {
         this.currentDate = new Date();
         this.selectedDate = null;
         this.session = this.getSession();
+        this.achievementsKey = 'ltpAchievements';
 
         this.initializeElements();
         this.attachEventListeners();
@@ -52,62 +51,53 @@ class TaskManager {
         }
         this.displayTasks();
         this.updateStatistics();
+        // Sync achievements from current tasks without toasts
+        this.syncAchievementsFromProgress(false);
     }
 
     initializeElements() {
-        // Form elements
         this.taskInput = document.getElementById('taskInput');
         this.addTaskBtn = document.getElementById('addTaskBtn');
         this.taskDifficulty = document.getElementById('taskDifficulty');
         this.taskDate = document.getElementById('taskDate');
         this.taskCategory = document.getElementById('taskCategory');
         
-        // Filter elements
         this.filterTabs = document.querySelectorAll('.filter-tab');
         this.sortSelect = document.getElementById('sortBy');
         
-        // Task list
         this.tasksList = document.getElementById('tasksList');
         this.emptyState = document.getElementById('emptyState');
         
-        // Statistics
         this.totalTasksEl = document.getElementById('totalTasks');
         this.completedTasksEl = document.getElementById('completedTasks');
         this.pendingTasksEl = document.getElementById('pendingTasks');
         this.progressPercentageEl = document.getElementById('progressPercentage');
         
-        // Modals
         this.helpModal = document.getElementById('helpModal');
         this.calendarModal = document.getElementById('calendarModal');
         this.profileModal = document.getElementById('profileModal');
         
-        // User elements
         this.welcomeMessage = document.getElementById('welcomeMessage');
         this.userMenuBtn = document.getElementById('userMenuBtn');
         this.userDropdown = document.getElementById('userDropdown');
     this.themeToggle = document.getElementById('themeToggle');
         
-        // Set default date to today
         this.taskDate.value = this.formatDate(new Date());
     }
 
     attachEventListeners() {
-        // Task management
         this.addTaskBtn.addEventListener('click', () => this.addTask());
         this.taskInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.addTask();
         });
         
-        // Filter and sort
         this.filterTabs.forEach(tab => {
             tab.addEventListener('click', () => this.setFilter(tab.dataset.filter));
         });
         this.sortSelect.addEventListener('change', () => this.setSortBy(this.sortSelect.value));
         
-        // Clear completed tasks
         document.getElementById('clearCompletedBtn').addEventListener('click', () => this.clearCompletedTasks());
         
-        // Modals
         document.getElementById('helpBtn').addEventListener('click', () => this.showModal('help'));
         document.getElementById('calendarBtn').addEventListener('click', () => this.showModal('calendar'));
         document.getElementById('profileBtn').addEventListener('click', () => this.showModal('profile'));
@@ -115,26 +105,21 @@ class TaskManager {
         document.getElementById('closeCalendarModal').addEventListener('click', () => this.hideModal('calendar'));
         document.getElementById('closeProfileModal').addEventListener('click', () => this.hideModal('profile'));
         
-        // Calendar navigation
         document.getElementById('prevMonth').addEventListener('click', () => this.changeMonth(-1));
         document.getElementById('nextMonth').addEventListener('click', () => this.changeMonth(1));
         
-        // User menu
         this.userMenuBtn.addEventListener('click', () => this.toggleUserMenu());
         document.getElementById('logoutBtn').addEventListener('click', () => this.logout());
-        // Theme toggle
         if (this.themeToggle) {
             this.themeToggle.addEventListener('click', () => this.toggleTheme());
         }
         
-        // Click outside to close user menu
         document.addEventListener('click', (e) => {
             if (!this.userMenuBtn.contains(e.target) && !this.userDropdown.contains(e.target)) {
                 this.userDropdown.classList.remove('show');
             }
         });
         
-        // Modal close on backdrop click
         this.helpModal.addEventListener('click', (e) => {
             if (e.target === this.helpModal) this.hideModal('help');
         });
@@ -145,17 +130,13 @@ class TaskManager {
             if (e.target === this.profileModal) this.hideModal('profile');
         });
 
-        // Profile functionality
         this.initializeProfile();
 
-        // Footer functionality
         this.initializeFooter();
 
-        // Initialize Theme (after elements exist)
         this.initTheme();
     }
 
-    // Theme Management
     initTheme() {
         const saved = localStorage.getItem('ltpTheme');
         let theme = saved;
@@ -168,7 +149,6 @@ class TaskManager {
     applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         localStorage.setItem('ltpTheme', theme);
-        // Update icon
         if (this.themeToggle) {
             const icon = this.themeToggle.querySelector('i');
             if (icon) {
@@ -176,7 +156,6 @@ class TaskManager {
                 icon.classList.add(theme === 'dark' ? 'fa-sun' : 'fa-moon');
             }
         }
-        // Optional: fade body bg decorative layers slightly in dark
         document.body.style.setProperty('--decorative-opacity', theme === 'dark' ? '0.2' : '0.3');
     }
     toggleTheme() {
@@ -185,7 +164,6 @@ class TaskManager {
         this.applyTheme(next);
     }
 
-    // Task Management
     async addTask() {
         console.log('Adding task...');
         const text = this.taskInput.value.trim();
@@ -234,7 +212,7 @@ class TaskManager {
             await this.fetchTasks();
             this.displayTasks();
             this.updateStatistics();
-            // Clear form
+            // Adding a task does not unlock achievements directly, but sets the stage for completion
             this.taskInput.value = '';
             this.taskDate.value = this.formatDate(new Date());
             this.taskDifficulty.value = 'easy';
@@ -277,6 +255,10 @@ class TaskManager {
             this.updateStatistics();
             const message = task.completed ? 'Tarefa marcada como pendente' : 'Tarefa concluída! 🎉';
             this.showNotification(message, task.completed ? 'info' : 'success');
+            // Check and award achievements after a completion
+            if (!task.completed) {
+                this.syncAchievementsFromProgress(true);
+            }
             if (fromCalendar && this.selectedDate) {
                 const tasksForDate = this.tasks.filter(t => (t.due_date || t.date) === this.selectedDate);
                 this.selectCalendarDate(this.selectedDate, tasksForDate);
@@ -320,7 +302,6 @@ class TaskManager {
         this.showNotification(`${completedCount} tarefa(s) removida(s)!`, 'success');
     }
 
-    // Display and Filtering
     displayTasks() {
         let filteredTasks = this.getFilteredTasks();
         filteredTasks = this.sortTasks(filteredTasks);
@@ -333,7 +314,6 @@ class TaskManager {
         this.hideEmptyState();
         this.tasksList.innerHTML = filteredTasks.map(task => this.createTaskHTML(task)).join('');
         
-        // Add event listeners to task elements
         this.tasksList.querySelectorAll('.task-item').forEach(item => {
             const taskId = item.dataset.taskId;
             
@@ -423,7 +403,6 @@ class TaskManager {
     setFilter(filter) {
         this.currentFilter = filter;
         
-        // Update active tab
         this.filterTabs.forEach(tab => {
             tab.classList.toggle('active', tab.dataset.filter === filter);
         });
@@ -446,7 +425,6 @@ class TaskManager {
         this.tasksList.style.display = 'flex';
     }
 
-    // Statistics
     updateStatistics() {
         const total = this.tasks.length;
         const completed = this.tasks.filter(task => task.completed).length;
@@ -458,13 +436,11 @@ class TaskManager {
         this.pendingTasksEl.textContent = pending;
         this.progressPercentageEl.textContent = `${progress}%`;
 
-        // Update footer stats if elements exist
         if (document.getElementById('footerTotalTasks')) {
             this.updateFooterStats();
         }
     }
 
-    // Calendar
     showCalendar() {
         this.generateCalendar();
         this.showModal('calendar');
@@ -474,14 +450,12 @@ class TaskManager {
         const year = this.currentDate.getFullYear();
         const month = this.currentDate.getMonth();
         
-        // Update calendar title
         const monthNames = [
             'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
             'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
         ];
         document.getElementById('calendarTitle').textContent = `${monthNames[month]} ${year}`;
         
-        // Generate calendar grid
         const firstDay = new Date(year, month, 1);
         const lastDay = new Date(year, month + 1, 0);
         const startDate = new Date(firstDay);
@@ -490,7 +464,6 @@ class TaskManager {
         const calendarGrid = document.getElementById('calendarGrid');
         calendarGrid.innerHTML = '';
         
-        // Add day headers
         const dayHeaders = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
         dayHeaders.forEach(day => {
             const header = document.createElement('div');
@@ -507,7 +480,6 @@ class TaskManager {
             calendarGrid.appendChild(header);
         });
         
-        // Generate calendar days
         const today = new Date();
         const todayStr = this.formatDate(today);
         
@@ -578,7 +550,6 @@ class TaskManager {
         this.generateCalendar();
     }
 
-    // Modal Management
     showModal(type) {
         const modal = type === 'help' ? this.helpModal : 
                       type === 'calendar' ? this.calendarModal : 
@@ -601,12 +572,7 @@ class TaskManager {
         modal.classList.remove('show');
         document.body.style.overflow = 'auto';
     }
-
-    // Profile Management
     initializeProfile() {
-    // Avatar fixo: nenhuma interação de edição
-
-        // Profile tabs
         document.querySelectorAll('.profile-tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 const tabType = tab.dataset.tab;
@@ -614,44 +580,31 @@ class TaskManager {
             });
         });
 
-        // Save profile button
         document.querySelector('.btn-save-profile').addEventListener('click', () => {
             this.saveProfileInfo();
         });
-
-    // Toggle switches
-    // (Preferências removidas)
     }
 
     loadProfileData() {
         const userData = JSON.parse(localStorage.getItem('ltpUser') || '{}');
         const profileData = userData.profile || {};
 
-        // Load basic info
         document.getElementById('profileName').textContent = userData.name || 'Usuário';
         document.getElementById('profileEmail').textContent = userData.email || 'usuario@email.com';
         document.getElementById('editName').value = userData.name || '';
         document.getElementById('editEmail').value = userData.email || '';
-    // Campos de meta/foco removidos
 
-        // Avatar sempre padrão azul
         const avatarEl = document.getElementById('profileAvatar');
         if (avatarEl) {
             avatarEl.src = this.getDefaultAvatarSrc();
         }
 
-        // Load member since date
         const memberSince = new Date(userData.createdAt || Date.now());
         document.getElementById('memberSince').textContent = 
             `Membro desde ${memberSince.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })}`;
-
-    // Preferências removidas
-
-        // Update achievements
         this.updateAchievements();
     }
 
-    // Avatar util: padrão azul com bonequinho
     getDefaultAvatarSrc() {
         const bg = '#667eea';
         const svg = encodeURIComponent(`
@@ -666,7 +619,6 @@ class TaskManager {
     saveProfileData(data) {
         const userData = JSON.parse(localStorage.getItem('ltpUser') || '{}');
         if (!userData.profile) userData.profile = {};
-    // Remover qualquer campo de avatar para manter padrão fixo
     const cleaned = { ...userData.profile, ...data };
     delete cleaned.avatar;
     delete cleaned.avatarPreset;
@@ -675,29 +627,25 @@ class TaskManager {
     }
 
     async saveProfileInfo() {
-        const profileData = {}; // metas removidas
+        const profileData = {}; 
         const name = document.getElementById('editName').value;
         const email = document.getElementById('editEmail').value;
 
-        // Client-side email validation
         const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         if (!emailOk) {
             this.showNotification('E-mail inválido. Verifique e tente novamente.', 'error');
             return;
         }
 
-        // Optimistically update local UI
         document.getElementById('profileName').textContent = name;
         document.getElementById('profileEmail').textContent = email;
         this.welcomeMessage.textContent = `Olá, ${name}!`;
 
-        // Persist server-side if session exists
         const session = this.getSession();
     try {
             if (session?.user?.id) {
         const resp = await apiRequest('updateUser', 'PUT', { name, email }, { id: session.user.id });
                 if (resp && !resp.error && resp.user) {
-                    // sync session user
                     session.user.name = resp.user.name;
                     session.user.email = resp.user.email;
                     localStorage.setItem('ltpSession', JSON.stringify(session));
@@ -707,10 +655,8 @@ class TaskManager {
                 }
             }
         } catch (_) {
-            // Silent failure; UI already updated; could show info message
         }
 
-        // Persist locally in ltpUser as well (used in various UI spots)
         const userData = JSON.parse(localStorage.getItem('ltpUser') || '{}');
         userData.name = name;
         userData.email = email;
@@ -759,40 +705,30 @@ class TaskManager {
     }
 
     switchProfileTab(tabType) {
-        // Update tabs
         document.querySelectorAll('.profile-tab').forEach(tab => {
             tab.classList.toggle('active', tab.dataset.tab === tabType);
         });
 
-        // Update content
         document.querySelectorAll('.tab-pane').forEach(pane => {
             pane.classList.remove('active');
         });
         document.getElementById(tabType + 'Tab').classList.add('active');
     }
 
-    // savePreference removido
-
     animateProfileStats() {
         const stats = this.calculateProfileStats();
         
-        // Update productivity circle
         this.animateStatCircle(document.querySelectorAll('.stat-circle')[0], stats.productivity);
         document.querySelector('.stat-number').textContent = `${stats.productivity}%`;
 
-        // Update streak days
         this.animateStatCircle(document.querySelectorAll('.stat-circle')[1], (stats.streakDays / 30) * 100);
         document.getElementById('streakDays').textContent = stats.streakDays;
 
-        // Update total completed
         this.animateStatCircle(document.querySelectorAll('.stat-circle')[2], Math.min((stats.totalCompleted / 50) * 100, 100));
         document.getElementById('totalCompleted').textContent = stats.totalCompleted;
-    // metas removidas
     }
 
     animateStatCircle(circle, percentage) {
-        // Circle visuals removed; function retained for future extensibility
-        // Just store percentage as data attribute (no animation)
         if (circle) {
             circle.dataset.percentage = percentage;
         }
@@ -805,7 +741,6 @@ class TaskManager {
     const todayStr = this.formatDate(new Date());
     const todayCompleted = this.tasks.filter(t => t.completed && t.date === todayStr).length;
 
-        // Calculate streak (simplified)
         const today = new Date();
         let streakDays = 0;
         for (let i = 0; i < 30; i++) {
@@ -831,25 +766,78 @@ class TaskManager {
     }
 
     updateAchievements() {
+        const state = this.getAchievementsState();
+        document.querySelectorAll('.achievement-card').forEach(card => {
+            const key = card.getAttribute('data-achievement');
+            const unlocked = !!state[key];
+            card.classList.toggle('unlocked', unlocked);
+            card.classList.toggle('locked', !unlocked);
+        });
+    }
+
+    getAchievementsState() {
+        const raw = localStorage.getItem(this.achievementsKey);
+        const defaults = {
+            first_task: false,
+            productive_10: false,
+            streak_7: false,
+            master_100: false,
+            organizer_all: false,
+            punctual_20: false,
+        };
+        if (!raw) return defaults;
+        try { return { ...defaults, ...JSON.parse(raw) }; } catch { return defaults; }
+    }
+
+    setAchievementsState(newState) {
+        localStorage.setItem(this.achievementsKey, JSON.stringify(newState));
+    }
+
+    syncAchievementsFromProgress(showToasts) {
         const stats = this.calculateProfileStats();
-        const achievements = document.querySelectorAll('.achievement-card');
+        const state = this.getAchievementsState();
 
-        // Achievement logic
-        const achievementConditions = [
-            stats.totalCompleted >= 1,  // Primeira Tarefa
-            stats.totalCompleted >= 10, // Produtivo
-            stats.streakDays >= 7,      // Em Chamas
-            stats.totalCompleted >= 100, // Mestre das Tarefas
-            this.hasUsedAllCategories(), // Organizador Supremo
-            this.getOnTimeTasksCount() >= 20 // Pontual
-        ];
+        const conditions = {
+            first_task: stats.totalCompleted >= 1,
+            productive_10: stats.totalCompleted >= 10,
+            streak_7: stats.streakDays >= 7,
+            master_100: stats.totalCompleted >= 100,
+            organizer_all: this.hasUsedAllCategories(),
+            punctual_20: this.getOnTimeTasksCount() >= 20,
+        };
 
-        achievements.forEach((card, index) => {
-            if (achievementConditions[index]) {
-                card.classList.remove('locked');
-                card.classList.add('unlocked');
+        const newlyUnlocked = [];
+        Object.keys(conditions).forEach(key => {
+            if (conditions[key] && !state[key]) {
+                state[key] = true;
+                newlyUnlocked.push(key);
             }
         });
+
+        if (newlyUnlocked.length > 0) {
+            this.setAchievementsState(state);
+            this.updateAchievements();
+            if (showToasts) this.toastAchievements(newlyUnlocked);
+        } else {
+            // Still ensure UI reflects current state
+            this.updateAchievements();
+        }
+    }
+
+    toastAchievements(keys) {
+        const titles = {
+            first_task: 'Conquista desbloqueada: Primeira Tarefa 🏆',
+            productive_10: 'Conquista desbloqueada: Produtivo ⚡',
+            streak_7: 'Conquista desbloqueada: Em Chamas 🔥',
+            master_100: 'Conquista desbloqueada: Mestre das Tarefas 💎',
+            organizer_all: 'Conquista desbloqueada: Organizador Supremo 🌟',
+            punctual_20: 'Conquista desbloqueada: Pontual ⏰',
+        };
+        keys.forEach(k => {
+            this.showNotification(titles[k] || 'Conquista desbloqueada!', 'success');
+        });
+        // Add a short confetti for the first unlocked in the batch
+        this.createConfettiEffect();
     }
 
     hasUsedAllCategories() {
@@ -861,14 +849,11 @@ class TaskManager {
     getOnTimeTasksCount() {
         return this.tasks.filter(task => {
             if (!task.completed) return false;
-            // Simplified: assume task was completed on time if completed
             return new Date(task.date) >= new Date(task.date);
         }).length;
     }
 
-    // Footer Management
     initializeFooter() {
-        // Scroll to top functionality
         const scrollToTop = document.getElementById('scrollToTop');
         if (scrollToTop) {
             scrollToTop.addEventListener('click', () => {
@@ -879,10 +864,8 @@ class TaskManager {
             });
         }
 
-        // Update footer stats
         this.updateFooterStats();
 
-        // Social links hover effects
         document.querySelectorAll('.social-link').forEach(link => {
             link.addEventListener('mouseenter', (e) => {
                 const tooltip = e.target.closest('.social-link').dataset.tooltip;
@@ -892,7 +875,6 @@ class TaskManager {
             });
         });
 
-        // Tech badge animations
         document.querySelectorAll('.tech-badge').forEach(badge => {
             badge.addEventListener('mouseenter', () => {
                 badge.style.transform = 'translateY(-3px) scale(1.05)';
@@ -906,7 +888,6 @@ class TaskManager {
     updateFooterStats() {
         const stats = this.calculateProfileStats();
         
-        // Update footer stat numbers
         const footerTotalTasks = document.getElementById('footerTotalTasks');
         const footerCompletedTasks = document.getElementById('footerCompletedTasks');
         const footerProductivity = document.getElementById('footerProductivity');
@@ -924,13 +905,11 @@ class TaskManager {
         if (footerProductivity) {
             this.animateNumber(footerProductivity, stats.productivity, '%');
         }
-    // barra de meta diária removida
 
         if (progressText) {
             progressText.textContent = `${stats.productivity}%`;
         }
 
-        // Animate progress circle
         if (progressCircle) {
             const circumference = 2 * Math.PI * 35;
             const offset = circumference - (stats.productivity / 100) * circumference;
@@ -938,7 +917,6 @@ class TaskManager {
         }
     }
 
-    // updateDailyGoalProgress removido
 
     animateNumber(element, targetValue, suffix = '') {
         const startValue = 0;
@@ -949,7 +927,6 @@ class TaskManager {
             const elapsed = currentTime - startTime;
             const progress = Math.min(elapsed / duration, 1);
             
-            // Easing function for smooth animation
             const easeOutQuart = 1 - Math.pow(1 - progress, 4);
             const currentValue = Math.floor(startValue + (targetValue - startValue) * easeOutQuart);
             
@@ -964,13 +941,11 @@ class TaskManager {
     }
 
     showTooltip(element, text) {
-        // Remove existing tooltip
         const existingTooltip = document.querySelector('.custom-tooltip');
         if (existingTooltip) {
             existingTooltip.remove();
         }
 
-        // Create new tooltip
         const tooltip = document.createElement('div');
         tooltip.className = 'custom-tooltip';
         tooltip.textContent = text;
@@ -995,7 +970,6 @@ class TaskManager {
         tooltip.style.left = rect.left + rect.width / 2 + 'px';
         tooltip.style.top = rect.top - tooltip.offsetHeight - 10 + 'px';
 
-        // Remove tooltip after 2 seconds
         setTimeout(() => {
             if (tooltip.parentNode) {
                 tooltip.remove();
@@ -1003,7 +977,6 @@ class TaskManager {
         }, 2000);
     }
 
-    // User Management
     checkUserAuth() {
         const userData = localStorage.getItem('ltpUser');
         if (!userData) {
@@ -1013,13 +986,11 @@ class TaskManager {
         
         const user = JSON.parse(userData);
         
-        // Initialize profile data if it doesn't exist
         if (!user.profile) {
             user.profile = {};
             localStorage.setItem('ltpUser', JSON.stringify(user));
         }
         
-        // Initialize createdAt if it doesn't exist
         if (!user.createdAt) {
             user.createdAt = Date.now();
             localStorage.setItem('ltpUser', JSON.stringify(user));
@@ -1040,7 +1011,6 @@ class TaskManager {
         }
     }
 
-    // Utility / API Functions
     getSession() {
         const s = localStorage.getItem('ltpSession');
         if (!s) return null; try { return JSON.parse(s); } catch { return null; }
@@ -1131,7 +1101,6 @@ class TaskManager {
     }
 
     showNotification(message, type = 'info') {
-        // Remove existing notification
         const existing = document.querySelector('.notification');
         if (existing) existing.remove();
         
@@ -1151,7 +1120,7 @@ class TaskManager {
         
         document.body.appendChild(notification);
         
-        // Auto remove
+      
         setTimeout(() => {
             if (notification.parentNode) {
                 notification.remove();
@@ -1160,7 +1129,7 @@ class TaskManager {
     }
 }
 
-// Notification styles
+
 const notificationStyles = document.createElement('style');
 notificationStyles.textContent = `
     .notification {
@@ -1205,10 +1174,10 @@ notificationStyles.textContent = `
 `;
 document.head.appendChild(notificationStyles);
 
-// Initialize the app
+
 let taskManager;
 document.addEventListener('DOMContentLoaded', () => {
     taskManager = new TaskManager();
 });
 
-// apiRequest já garantido no topo do arquivo.
+

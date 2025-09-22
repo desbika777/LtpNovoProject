@@ -1,5 +1,5 @@
-<?php /* Página convertida para PHP (markup inalterado) */ ?>
-<?php // Futuro: validar sessão/token aqui antes de exibir dashboard. ?>
+<?php ?>
+<?php ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -348,32 +348,32 @@
                     <!-- Achievements Tab -->
                     <div class="tab-pane" id="achievementsTab">
                         <div class="achievements-grid">
-                            <div class="achievement-card unlocked">
+                            <div class="achievement-card locked" data-achievement="first_task">
                                 <div class="achievement-icon">🏆</div>
                                 <h4>Primeira Tarefa</h4>
                                 <p>Complete sua primeira tarefa</p>
                             </div>
-                            <div class="achievement-card unlocked">
+                            <div class="achievement-card locked" data-achievement="productive_10">
                                 <div class="achievement-icon">⚡</div>
                                 <h4>Produtivo</h4>
                                 <p>Complete 10 tarefas</p>
                             </div>
-                            <div class="achievement-card locked">
+                            <div class="achievement-card locked" data-achievement="streak_7">
                                 <div class="achievement-icon">🔥</div>
                                 <h4>Em Chamas</h4>
                                 <p>Complete tarefas por 7 dias seguidos</p>
                             </div>
-                            <div class="achievement-card locked">
+                            <div class="achievement-card locked" data-achievement="master_100">
                                 <div class="achievement-icon">💎</div>
                                 <h4>Mestre das Tarefas</h4>
                                 <p>Complete 100 tarefas</p>
                             </div>
-                            <div class="achievement-card locked">
+                            <div class="achievement-card locked" data-achievement="organizer_all">
                                 <div class="achievement-icon">🌟</div>
                                 <h4>Organizador Supremo</h4>
                                 <p>Use todas as categorias</p>
                             </div>
-                            <div class="achievement-card locked">
+                            <div class="achievement-card locked" data-achievement="punctual_20">
                                 <div class="achievement-icon">⏰</div>
                                 <h4>Pontual</h4>
                                 <p>Complete 20 tarefas no prazo</p>

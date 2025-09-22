@@ -1,18 +1,17 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // Elements
     const loginForm = document.getElementById('loginForm');
     const registerForm = document.getElementById('registerForm');
     const showRegisterLink = document.getElementById('showRegister');
     const showLoginLink = document.getElementById('showLogin');
     const togglePasswordButtons = document.querySelectorAll('.toggle-password');
 
-    // Switch between login and register forms
+   
     showRegisterLink.addEventListener('click', function(e) {
         e.preventDefault();
         loginForm.classList.add('hidden');
         registerForm.classList.remove('hidden');
         
-        // Animation
+       
         registerForm.style.opacity = '0';
         registerForm.style.transform = 'translateX(50px)';
         
@@ -28,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
         registerForm.classList.add('hidden');
         loginForm.classList.remove('hidden');
         
-        // Animation
+      
         loginForm.style.opacity = '0';
         loginForm.style.transform = 'translateX(-50px)';
         
@@ -39,20 +38,18 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 50);
     });
 
-    // Toggle password visibility
+    
     togglePasswordButtons.forEach(button => {
         button.addEventListener('click', function() {
             const input = this.parentElement.querySelector('input');
             const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
             input.setAttribute('type', type);
             
-            // Toggle icon
             this.classList.toggle('fa-eye');
             this.classList.toggle('fa-eye-slash');
         });
     });
 
-    // Form validation and submission
     const loginFormElement = loginForm.querySelector('.auth-form');
     const registerFormElement = registerForm.querySelector('.auth-form');
 
@@ -72,13 +69,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 showMessage(resp.error, 'error');
                 return;
             }
-            // Guardar sessão (token + user) em nova chave; manter compat ltpUser para UI existente
             localStorage.setItem('ltpSession', JSON.stringify({ token: resp.token, user: resp.user }));
             localStorage.setItem('ltpUser', JSON.stringify({
                 name: resp.user.name,
                 email: resp.user.email,
                 createdAt: resp.user.created_at,
-                tasks: [] // tarefas agora virão da API
+                tasks: [] 
             }));
             showMessage('Login realizado!', 'success');
             setTimeout(() => window.location.href = 'dashboard.php', 600);
@@ -106,7 +102,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 showMessage(reg.error, 'error');
                 return;
             }
-            // Auto login
             const login = await apiRequest('login', 'POST', { email, password });
             if (login.error) {
                 showMessage('Registrado, mas erro ao logar: ' + login.error, 'error');
@@ -126,7 +121,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Validation functions
     function validateLogin(email, password) {
         if (!email || !password) {
             showMessage('Por favor, preencha todos os campos.', 'error');
@@ -183,7 +177,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function showMessage(message, type) {
-        // Remove existing messages
         const existingMessage = document.querySelector('.message');
         if (existingMessage) {
             existingMessage.remove();
@@ -198,7 +191,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         document.querySelector('.auth-container').appendChild(messageDiv);
         
-        // Auto remove after 5 seconds
         setTimeout(() => {
             if (messageDiv.parentNode) {
                 messageDiv.remove();
@@ -206,7 +198,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
 
-    // Add message styles
     const messageStyles = document.createElement('style');
     messageStyles.textContent = `
         .message {
@@ -246,16 +237,13 @@ document.addEventListener('DOMContentLoaded', function() {
     `;
     document.head.appendChild(messageStyles);
 
-    // Check if user is already logged in
     const existingSession = localStorage.getItem('ltpSession');
     if (existingSession) {
         window.location.href = 'dashboard.php';
     }
 
-    // Add dynamic background effect
     createParticles();
 
-    // --- Password strength + live mismatch feedback ---
     const pwdInput = document.getElementById('registerPassword');
     const confirmInput = document.getElementById('confirmPassword');
     const strengthWrapper = document.getElementById('passwordStrength');
@@ -269,7 +257,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (/[0-9]/.test(pwd)) score++;
         if (/[^A-Za-z0-9]/.test(pwd)) score++;
         if (pwd.length >= 10) score++;
-        return score; // 0-5
+        return score; 
     }
 
     function updateStrength() {
@@ -311,14 +299,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// --- API helper ---
 const API_BASE = 'api.php';
 async function apiRequest(action, method = 'GET', body) {
     const opts = { method, headers: { 'Content-Type': 'application/json' } };
     if (body) opts.body = JSON.stringify(body);
     const res = await fetch(`${API_BASE}?action=${encodeURIComponent(action)}`, opts);
     let data = {};
-    try { data = await res.json(); } catch (_) { /* ignore */ }
+    try { data = await res.json(); } catch (_) {  }
     if (!res.ok) return data.error ? data : { error: 'Erro HTTP ' + res.status };
     return data;
 }
@@ -343,7 +330,6 @@ function createParticles() {
         container.appendChild(particle);
     }
     
-    // Add particle animation
     const particleStyles = document.createElement('style');
     particleStyles.textContent = `
         @keyframes particle-float {

@@ -1,22 +1,16 @@
 <?php
-// API central para autenticação e tarefas.
-// Rotas via parâmetro ?action=...
-// Ex.: POST /LtpPtojeto/api.php?action=register
-// Header: Content-Type: application/json
 
 require __DIR__ . '/config.php';
 
-// Habilitar CORS simples (se necessário ajustar origens)
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    exit; // Pré-flight
+    exit; 
 }
 
 $action = $_GET['action'] ?? '';
 
-// Ler JSON (para POST/PUT)
 function read_json_body(): array {
     $raw = file_get_contents('php://input');
     if ($raw === false || $raw === '') return [];
@@ -39,7 +33,6 @@ try {
             }
             $hash = password_hash($password, PASSWORD_BCRYPT);
             $pdo = db();
-            // Verificar duplicidade de e-mail
             $stmt = $pdo->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
             $stmt->execute([$email]);
             if ($stmt->fetch()) {
@@ -65,7 +58,6 @@ try {
                 json_response(['error' => 'E-mail ou senha incorretos'], 401);
             }
             unset($user['password']);
-            // Token simples (NÃO usar em prod) - apenas demonstração
             $token = base64_encode(json_encode(['uid' => $user['id'], 'ts' => time()]));
             json_response(['message' => 'Login ok', 'user' => $user, 'token' => $token]);
             break;
@@ -84,8 +76,8 @@ try {
             $description = trim($data['description'] ?? '');
             $typeId = $data['type_id'] ?? null;
             $priorityId = $data['priority_id'] ?? null;
-            $statusId = $data['status_id'] ?? null; // pode vir null -> default pendente
-            $dueDate = $data['due_date'] ?? null;   // formato YYYY-MM-DD
+            $statusId = $data['status_id'] ?? null;
+            $dueDate = $data['due_date'] ?? null;   
             if ($userId <= 0 || $description === '') {
                 json_response(['error' => 'Dados insuficientes'], 400);
             }
@@ -159,7 +151,6 @@ try {
                 if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     json_response(['error' => 'E-mail inválido.'], 400);
                 }
-                // Verificar se e-mail já está em uso por outro usuário
                 $pdo = db();
                 $stmtCheck = $pdo->prepare('SELECT id FROM users WHERE email = ? AND id <> ? LIMIT 1');
                 $stmtCheck->execute([$email, $id]);
@@ -176,7 +167,6 @@ try {
             if (!isset($pdo)) { $pdo = db(); }
             $stmtUpd = $pdo->prepare('UPDATE users SET ' . implode(', ', $fields) . ' WHERE id = ?');
             $stmtUpd->execute($params);
-            // Return updated user
             $stmt2 = $pdo->prepare('SELECT id, name, email, created_at FROM users WHERE id = ?');
             $stmt2->execute([$id]);
             $user = $stmt2->fetch();

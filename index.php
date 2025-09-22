@@ -1,4 +1,4 @@
-<?php // Futuro: poderemos substituir localStorage por autenticação via API (api.php?action=login) ?>
+<?php ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="assets/css/auth.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<?php /* Página convertida para PHP (markup inalterado) */ ?>
+<?php ?>
 </head>
 <body>
     <div class="container">
@@ -111,7 +111,6 @@
             </div>
         </div>
 
-        <!-- Background Animation -->
         <div class="bg-animation">
             <div class="floating-task">
                 <i class="fas fa-check-circle"></i>
